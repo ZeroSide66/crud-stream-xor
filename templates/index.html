@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Stream XOR</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        h3 {
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        button, .edit {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hapus {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .pesan {
+            background: #dcfce7;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Aplikasi CRUD Stream XOR</h1>
+    <p style="text-align:center">
+        Implementasi Kriptografi Simetris menggunakan Stream XOR
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="pesan">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h3>Tambah Data</h3>
+
+    <form action="/tambah" method="POST">
+
+        <label>Nama</label>
+        <input type="text" name="nama" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <button type="submit">Simpan Data</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Data Pengguna</h3>
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Aksi</th>
+        </tr>
+
+        {% for contact in contacts %}
+
+        <tr>
+            <td>{{ contact.id }}</td>
+            <td>{{ contact.nama }}</td>
+            <td>{{ contact.email }}</td>
+
+            <td>
+                <a class="edit"
+                   href="/edit/{{ contact.id }}">
+                   Edit
+                </a>
+
+                <form action="/hapus/{{ contact.id }}"
+                      method="POST"
+                      style="display:inline">
+
+                    <button class="hapus"
+                            type="submit"
+                            onclick="return confirm('Yakin ingin menghapus data?')">
+                        Hapus
+                    </button>
+
+                </form>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+</body>
+</html>
