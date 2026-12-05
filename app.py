@@ -23,7 +23,9 @@ DB_CONFIG = {
 
 # Kunci rahasia untuk Stream XOR
 SECRET_KEY = os.getenv("XOR_SECRET_KEY", "kunci-rahasia-stream-xor").encode()
-
+print("Kunci yang digunakan:", SECRET_KEY)
+print("Lokasi .env:", os.path.abspath(".env"))
+print("File .env ditemukan:", os.path.exists(".env"))
 
 def koneksi():
     return pymysql.connect(**DB_CONFIG)
@@ -75,28 +77,31 @@ def dekripsi(nonce, ciphertext):
 def index():
     db = koneksi()
     cursor = db.cursor()
-
     cursor.execute("SELECT * FROM contacts ORDER BY id DESC")
     rows = cursor.fetchall()
 
     contacts = []
 
     for row in rows:
-        data = json.loads(
-            dekripsi(row["nonce"], row["ciphertext"])
-        )
+        try:
+            plaintext = dekripsi(row["nonce"], row["ciphertext"])
+            data = json.loads(plaintext)
 
-        contacts.append({
-            "id": row["id"],
-            "nama": data["nama"],
-            "email": data["email"]
-        })
+            contacts.append({
+                "id": row["id"],
+                "nama": data["nama"],
+                "email": data["email"]
+            })
+
+            print(f"ID {row['id']}: BERHASIL DEKRIPSI")
+
+        except Exception as e:
+            print(f"ID {row['id']}: GAGAL DEKRIPSI - {e}")
 
     cursor.close()
     db.close()
 
     return render_template("index.html", contacts=contacts)
-
 
 # CREATE - Menambahkan data
 @app.route("/tambah", methods=["POST"])
